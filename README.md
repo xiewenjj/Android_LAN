@@ -11,15 +11,11 @@
    - 若未安装 Shizuku 且未系统签名，自动降级为 Root 执行 `ip addr` / `ip route` / `ndc resolver` 命令。
 
 ## GitHub 云端编译步骤（无需安装 Android Studio）
-1. 在 GitHub 上新建一个仓库（例如 `AndroidEthernetIP`）。
-2. 将本压缩包解压后的所有文件（**注意包含隐藏文件夹 `.github`**）推送到仓库的 `main` 分支：
+1. 将本压缩包解压后的所有文件（**注意包含隐藏文件夹 `.github`**）直接覆盖到仓库根目录并推送到 `main` 分支：
    ```bash
-   git init
    git add .
-   git commit -m "feat: add shizuku support for ethernet ip configurator"
-   git branch -M main
-   git remote add origin https://github.com/<你的用户名>/<仓库名>.git
-   git push -u origin main
+   git commit -m "fix: kotlin compile issues in EthernetConfigHelper"
+   git push
    ```
-3. 打开 GitHub 仓库顶部的 **Actions** 标签页，等待 `Build Android Ethernet IP APK` 构建完成（约 1~2 分钟）。
-4. 点开构建记录，在底部 **Artifacts** 下载 `EthernetIPConfig-Shizuku-APK`，解压即可得到可直接安装的 `app-debug.apk`。
+2. 打开 GitHub 仓库顶部的 **Actions** 标签页，等待 `Build Android Ethernet IP APK` 构建完成（约 1~2 分钟）。
+3. 点开构建记录，在底部 **Artifacts** 下载 `EthernetIPConfig-Shizuku-APK`，解压即可得到可直接安装的 `app-debug.apk`。

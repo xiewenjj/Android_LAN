@@ -240,7 +240,7 @@ object EthernetConfigHelper {
             return sysResult
         }
 
-        // 2. 尝试 Shizuku 免 Root 引擎（先走 ShizukuBinderWrapper 调用 IEthernetManager，失败则走 Shizuku Shell 命令）
+        // 2. 尝试 Shizuku 免 Root 引擎
         var shizukuFeedback = "Shizuku 未运行或未授权"
         if (getShizukuState() == ShizukuState.READY) {
             val binderRes = applyViaShizukuEthernetBinder(
@@ -271,16 +271,11 @@ object EthernetConfigHelper {
             saveAppliedMode(context, iface, "STATIC")
             ConfigResult(true, "已切换为静态 IP: $ip/$prefix（Root 模式实时生效）")
         } else {
-            ConfigResult(
-                false,
-                "设置失败（请先授权 Shizuku，或使用 Root / 系统签名）
-" +
-                    "• Shizuku 反馈: $shizukuFeedback
-" +
-                    "• 系统API反馈: ${sysResult.message}
-" +
-                    "• Root 反馈: ${rootResult.message}"
-            )
+            val detail = "设置失败（请先授权 Shizuku，或使用 Root / 系统签名）\n" +
+                "• Shizuku 反馈: $shizukuFeedback\n" +
+                "• 系统API反馈: ${sysResult.message}\n" +
+                "• Root 反馈: ${rootResult.message}"
+            ConfigResult(false, detail)
         }
     }
 
@@ -293,7 +288,7 @@ object EthernetConfigHelper {
             ip = "",
             prefix = 24,
             gateway = "",
-            dnsList = emptyList()
+            dnsList = emptyList<String>()
         )
         if (sysResult.success) {
             saveAppliedMode(context, iface, "DHCP")
@@ -309,7 +304,7 @@ object EthernetConfigHelper {
                 ip = "",
                 prefix = 24,
                 gateway = "",
-                dnsList = emptyList()
+                dnsList = emptyList<String>()
             )
             if (binderRes.success) {
                 saveAppliedMode(context, iface, "DHCP")
@@ -331,16 +326,11 @@ object EthernetConfigHelper {
             saveAppliedMode(context, iface, "DHCP")
             ConfigResult(true, "已切换 $iface 为 DHCP 自动获取模式（Root 模式）")
         } else {
-            ConfigResult(
-                false,
-                "切换 DHCP 失败（请先授权 Shizuku，或使用 Root / 系统签名）
-" +
-                    "• Shizuku 反馈: $shizukuFeedback
-" +
-                    "• 系统API反馈: ${sysResult.message}
-" +
-                    "• Root 反馈: ${rootResult.message}"
-            )
+            val detail = "切换 DHCP 失败（请先授权 Shizuku，或使用 Root / 系统签名）\n" +
+                "• Shizuku 反馈: $shizukuFeedback\n" +
+                "• 系统API反馈: ${sysResult.message}\n" +
+                "• Root 反馈: ${rootResult.message}"
+            ConfigResult(false, detail)
         }
     }
 
@@ -394,11 +384,12 @@ object EthernetConfigHelper {
                 setMethod.invoke(iEthernetManager, iface, ipConfigObj)
             }
 
-            ConfigResult(
-                true,
-                if (isStatic) "已通过 Shizuku 系统框架写入静态 IP: $ip/$prefix"
-                else "已通过 Shizuku 系统框架切换为 DHCP 自动获取"
-            )
+            val msg = if (isStatic) {
+                "已通过 Shizuku 系统框架写入静态 IP: $ip/$prefix"
+            } else {
+                "已通过 Shizuku 系统框架切换为 DHCP 自动获取"
+            }
+            ConfigResult(true, msg)
         } catch (e: Exception) {
             val cause = e.cause?.message ?: e.message ?: "Binder 调用被拒绝"
             ConfigResult(false, cause)
@@ -450,7 +441,7 @@ object EthernetConfigHelper {
         }
         if (dnsList.isNotEmpty()) {
             val dnsArgs = dnsList.joinToString(" ")
-            cmds.add("ndc resolver setnetdns $iface "" $dnsArgs 2>/dev/null || true")
+            cmds.add("ndc resolver setnetdns $iface \"\" $dnsArgs 2>/dev/null || true")
             cmds.add("setprop net.dns1 ${dnsList[0]}")
             if (dnsList.size > 1) {
                 cmds.add("setprop net.dns2 ${dnsList[1]}")
@@ -533,11 +524,12 @@ object EthernetConfigHelper {
                 setMethod.invoke(em, iface, ipConfigObj)
             }
 
-            ConfigResult(
-                true,
-                if (isStatic) "已通过系统签名 EthernetManager 写入静态 IP ($ip/$prefix)"
-                else "已通过系统签名 EthernetManager 切换为 DHCP 自动获取"
-            )
+            val msg = if (isStatic) {
+                "已通过系统签名 EthernetManager 写入静态 IP ($ip/$prefix)"
+            } else {
+                "已通过系统签名 EthernetManager 切换为 DHCP 自动获取"
+            }
+            ConfigResult(true, msg)
         } catch (e: Exception) {
             val cause = e.cause?.message ?: e.message ?: "反射调用被拒绝"
             ConfigResult(false, cause)
@@ -638,11 +630,9 @@ object EthernetConfigHelper {
             val process = Runtime.getRuntime().exec("su")
             DataOutputStream(process.outputStream).use { os ->
                 for (cmd in commands) {
-                    os.writeBytes("$cmd
-")
+                    os.writeBytes(cmd + "\n")
                 }
-                os.writeBytes("exit
-")
+                os.writeBytes("exit\n")
                 os.flush()
             }
             val exitCode = process.waitFor()

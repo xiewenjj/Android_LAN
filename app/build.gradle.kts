@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.ethernetconfig"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "2.0.0-shizuku"
+        versionCode = 3
+        versionName = "2.0.1-shizuku"
     }
 
     buildTypes {
