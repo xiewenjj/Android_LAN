@@ -1,0 +1,10 @@
+-keep class android.net.EthernetManager { *; }
+-keep class android.net.IEthernetManager { *; }
+-keep class android.net.IEthernetManager$Stub { *; }
+-keep class android.net.IpConfiguration { *; }
+-keep class android.net.IpConfiguration$* { *; }
+-keep class android.net.StaticIpConfiguration { *; }
+-keep class android.net.StaticIpConfiguration$* { *; }
+-keep class android.net.EthernetNetworkUpdateRequest { *; }
+-keep class android.net.EthernetNetworkUpdateRequest$* { *; }
+-keep class rikka.shizuku.** { *; }
